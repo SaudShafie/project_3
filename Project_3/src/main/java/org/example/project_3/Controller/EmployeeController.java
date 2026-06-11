@@ -1,7 +1,9 @@
 package org.example.project_3.Controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.project_3.Api.ApiResponse;
+import org.example.project_3.DTO.IN.EmployeeRegisterIN;
 import org.example.project_3.Model.Employee;
 import org.example.project_3.Model.User;
 import org.example.project_3.Service.EmployeeService;
@@ -16,32 +18,37 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@Valid @RequestBody EmployeeRegisterIN dto) {
+        employeeService.register(dto);
+        return ResponseEntity.ok().body(new ApiResponse("Employee registered successfully"));
+    }
+
     @GetMapping("/get-all")
     public ResponseEntity<?> getAll() {
         return ResponseEntity.ok().body(employeeService.getAll());
     }
 
-    @GetMapping("/get-by-id/{id}")
-    public ResponseEntity<?> getById(@PathVariable Integer id) {
-        return ResponseEntity.ok().body(employeeService.getById(id));
+    @GetMapping("/get-by-id")
+    public ResponseEntity<?> getById(@RequestParam Integer employeeId) {
+        return ResponseEntity.ok().body(employeeService.getById(employeeId));
     }
 
     @GetMapping("/get-my-profile")
     public ResponseEntity<?> getMyProfile(@AuthenticationPrincipal User user) {
-        return ResponseEntity.ok().body(employeeService.getByUserId(user.getId()));
+        return ResponseEntity.ok().body(employeeService.getMyProfile(user));
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<?> update(@PathVariable Integer id,
-                                    @RequestBody Employee employee,
+    @PutMapping("/update")
+    public ResponseEntity<?> update(@RequestBody Employee employee,
                                     @AuthenticationPrincipal User user) {
-        employeeService.update(id, employee, user);
+        employeeService.update(user, employee);
         return ResponseEntity.ok().body(new ApiResponse("Employee updated successfully"));
     }
 
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> delete(@PathVariable Integer id) {
-        employeeService.delete(id);
+    @DeleteMapping("/delete")
+    public ResponseEntity<?> delete(@RequestParam Integer employeeId) {
+        employeeService.delete(employeeId);
         return ResponseEntity.ok().body(new ApiResponse("Employee deleted successfully"));
     }
 }

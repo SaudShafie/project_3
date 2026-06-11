@@ -1,6 +1,5 @@
 package org.example.project_3.Controller;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.project_3.Api.ApiResponse;
 import org.example.project_3.Model.User;
@@ -15,20 +14,20 @@ public class UserController {
 
     private final AuthService authService;
 
-    @GetMapping("/get-by-id/{id}")
-    public ResponseEntity<?> getById(@PathVariable Integer id) {
-        return ResponseEntity.ok().body(authService.getById(id));
+    @GetMapping("/get-by-id")
+    public ResponseEntity<?> getById(@RequestParam Integer userId) {
+        return ResponseEntity.ok().body(authService.getById(userId));
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<?> update(@PathVariable Integer id, @RequestBody User user) {
-        authService.update(id, user);
+    @PutMapping("/update")
+    public ResponseEntity<?> update(@RequestParam Integer userId, @RequestBody User user) {
+        authService.update(userId, user);
         return ResponseEntity.ok().body(new ApiResponse("User updated successfully"));
     }
 
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> delete(@PathVariable Integer id) {
-        authService.delete(id);
+    @DeleteMapping("/delete")
+    public ResponseEntity<?> delete(@RequestParam Integer userId) {
+        authService.delete(userId);
         return ResponseEntity.ok().body(new ApiResponse("User deleted successfully"));
     }
 }

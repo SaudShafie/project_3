@@ -3,6 +3,7 @@ package org.example.project_3.DTO.IN;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,8 +13,9 @@ import java.math.BigDecimal;
 @Getter
 public class TransferIN {
 
-    @NotNull(message = "Source account id must not be null")
-    private Integer fromAccountId;
+    @NotEmpty(message = "Source account number must not be empty")
+    @Pattern(regexp = "\\d{4}-\\d{4}-\\d{4}-\\d{4}", message = "Account number must follow XXXX-XXXX-XXXX-XXXX format")
+    private String fromAccountNumber;
 
     @NotEmpty(message = "Destination account number must not be empty")
     private String toAccountNumber;

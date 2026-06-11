@@ -3,7 +3,8 @@ package org.example.project_3.Controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.project_3.Api.ApiResponse;
-import org.example.project_3.DTO.IN.AmountIN;
+import org.example.project_3.DTO.IN.AccountAmountIN;
+import org.example.project_3.DTO.IN.AccountNumberIN;
 import org.example.project_3.DTO.IN.CreateAccountIN;
 import org.example.project_3.DTO.IN.TransferIN;
 import org.example.project_3.Model.User;
@@ -24,19 +25,20 @@ public class AccountController {
         return ResponseEntity.ok().body(accountService.createAccount(dto));
     }
 
-    @PutMapping("/activate/{id}")
-    public ResponseEntity<?> activate(@PathVariable Integer id) {
-        return ResponseEntity.ok().body(accountService.activate(id));
+    @PutMapping("/activate")
+    public ResponseEntity<?> activate(@Valid @RequestBody AccountNumberIN dto) {
+        return ResponseEntity.ok().body(accountService.activate(dto.getAccountNumber()));
     }
 
-    @PutMapping("/block/{id}")
-    public ResponseEntity<?> block(@PathVariable Integer id) {
-        return ResponseEntity.ok().body(accountService.block(id));
+    @PutMapping("/block")
+    public ResponseEntity<?> block(@Valid @RequestBody AccountNumberIN dto) {
+        return ResponseEntity.ok().body(accountService.block(dto.getAccountNumber()));
     }
 
-    @GetMapping("/get-by-id/{id}")
-    public ResponseEntity<?> getById(@PathVariable Integer id) {
-        return ResponseEntity.ok().body(accountService.getById(id));
+    @GetMapping("/get-by-id")
+    public ResponseEntity<?> getByAccountNumber(@RequestParam String accountNumber,
+                                                @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok().body(accountService.getByAccountNumber(accountNumber, user));
     }
 
     @GetMapping("/get-my-accounts")
@@ -44,23 +46,21 @@ public class AccountController {
         return ResponseEntity.ok().body(accountService.getMyAccounts(user));
     }
 
-    @GetMapping("/get-by-customer/{customerId}")
-    public ResponseEntity<?> getByCustomer(@PathVariable Integer customerId) {
+    @GetMapping("/get-by-customer")
+    public ResponseEntity<?> getByCustomer(@RequestParam Integer customerId) {
         return ResponseEntity.ok().body(accountService.getByCustomerId(customerId));
     }
 
-    @PostMapping("/deposit/{id}")
-    public ResponseEntity<?> deposit(@PathVariable Integer id,
-                                     @Valid @RequestBody AmountIN dto,
+    @PostMapping("/deposit")
+    public ResponseEntity<?> deposit(@Valid @RequestBody AccountAmountIN dto,
                                      @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok().body(accountService.deposit(id, dto, user));
+        return ResponseEntity.ok().body(accountService.deposit(dto, user));
     }
 
-    @PostMapping("/withdraw/{id}")
-    public ResponseEntity<?> withdraw(@PathVariable Integer id,
-                                      @Valid @RequestBody AmountIN dto,
+    @PostMapping("/withdraw")
+    public ResponseEntity<?> withdraw(@Valid @RequestBody AccountAmountIN dto,
                                       @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok().body(accountService.withdraw(id, dto, user));
+        return ResponseEntity.ok().body(accountService.withdraw(dto, user));
     }
 
     @PostMapping("/transfer")
@@ -70,9 +70,9 @@ public class AccountController {
         return ResponseEntity.ok().body(new ApiResponse("Transfer completed successfully"));
     }
 
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> delete(@PathVariable Integer id) {
-        accountService.delete(id);
+    @DeleteMapping("/delete")
+    public ResponseEntity<?> delete(@RequestParam String accountNumber) {
+        accountService.delete(accountNumber);
         return ResponseEntity.ok().body(new ApiResponse("Account deleted successfully"));
     }
 }

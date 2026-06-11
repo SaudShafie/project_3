@@ -2,7 +2,7 @@ package org.example.project_3.Service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.project_3.Api.ApiException;
-import org.example.project_3.DTO.IN.AmountIN;
+import org.example.project_3.DTO.IN.AccountAmountIN;
 import org.example.project_3.DTO.IN.CreateAccountIN;
 import org.example.project_3.DTO.IN.TransferIN;
 import org.example.project_3.Model.Account;
@@ -39,23 +39,21 @@ public class AccountService {
         return accountRepository.save(account);
     }
 
-    public Account activate(Integer id) {
-        Account account = getById(id);
+    public Account activate(String accountNumber) {
+        Account account = getByAccountNumber(accountNumber);
         account.setActive(true);
         return accountRepository.save(account);
     }
 
-    public Account block(Integer id) {
-        Account account = getById(id);
+    public Account block(String accountNumber) {
+        Account account = getByAccountNumber(accountNumber);
         account.setActive(false);
         return accountRepository.save(account);
     }
 
-    public Account getById(Integer id) {
-        Account account = accountRepository.findAccountById(id);
-        if (account == null) {
-            throw new ApiException("Account not found");
-        }
+    public Account getByAccountNumber(String accountNumber, User user) {
+        Account account = getByAccountNumber(accountNumber);
+        verifyAccountAccess(account, user);
         return account;
     }
 
@@ -64,7 +62,7 @@ public class AccountService {
     }
 
     public List<Account> getMyAccounts(User user) {
-        Customer customer = customerRepository.findCustomerByUserId(user.getId());
+        Customer customer = customerRepository.findCustomerByUser(user);
         if (customer == null) {
             throw new ApiException("Customer not found");
         }
@@ -72,8 +70,8 @@ public class AccountService {
     }
 
     @Transactional
-    public Account deposit(Integer id, AmountIN dto, User user) {
-        Account account = getById(id);
+    public Account deposit(AccountAmountIN dto, User user) {
+        Account account = getByAccountNumber(dto.getAccountNumber());
         verifyAccountAccess(account, user);
         ensureActive(account);
         account.setBalance(account.getBalance().add(dto.getAmount()));
@@ -81,8 +79,8 @@ public class AccountService {
     }
 
     @Transactional
-    public Account withdraw(Integer id, AmountIN dto, User user) {
-        Account account = getById(id);
+    public Account withdraw(AccountAmountIN dto, User user) {
+        Account account = getByAccountNumber(dto.getAccountNumber());
         verifyAccountAccess(account, user);
         ensureActive(account);
         if (account.getBalance().compareTo(dto.getAmount()) < 0) {
@@ -94,7 +92,7 @@ public class AccountService {
 
     @Transactional
     public void transfer(TransferIN dto, User user) {
-        Account fromAccount = getById(dto.getFromAccountId());
+        Account fromAccount = getByAccountNumber(dto.getFromAccountNumber());
         verifyAccountAccess(fromAccount, user);
         ensureActive(fromAccount);
 
@@ -117,14 +115,22 @@ public class AccountService {
         accountRepository.save(toAccount);
     }
 
-    public void delete(Integer id) {
-        Account account = getById(id);
+    public void delete(String accountNumber) {
+        Account account = getByAccountNumber(accountNumber);
         accountRepository.delete(account);
+    }
+
+    private Account getByAccountNumber(String accountNumber) {
+        Account account = accountRepository.findAccountByAccountNumber(accountNumber);
+        if (account == null) {
+            throw new ApiException("Account not found");
+        }
+        return account;
     }
 
     private void verifyAccountAccess(Account account, User user) {
         if ("CUSTOMER".equals(user.getRole())) {
-            Customer customer = customerRepository.findCustomerByUserId(user.getId());
+            Customer customer = customerRepository.findCustomerByUser(user);
             if (customer == null || !account.getCustomer().getId().equals(customer.getId())) {
                 throw new ApiException("You are not allowed to access this account");
             }
